@@ -61,6 +61,7 @@ async function runClaudeCodeStreaming(
     // Use stream-json for real-time output
     const fullArgs = [
       "-p",
+      "--verbose",
       "--output-format", "stream-json",
       ...args
     ];
