@@ -1,7 +1,7 @@
 {
   "name": "claude-code-mcp",
-  "version": "1.0.0",
-  "description": "MCP server that wraps Claude Code CLI",
+  "version": "1.1.0",
+  "description": "MCP server that wraps Claude Code CLI with streaming and interrupt support",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
