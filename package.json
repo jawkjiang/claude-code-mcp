@@ -1,7 +1,7 @@
 {
-  "name": "claude-code-mcp",
+  "name": "@jawkjiang/claude-code-mcp",
   "version": "1.2.0",
-  "description": "MCP server that wraps Claude Code CLI with streaming and interrupt support",
+  "description": "MCP server that wraps Claude Code CLI with streaming, interrupt, and permission delegation support",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
@@ -10,8 +10,34 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
-    "dev": "tsc && node dist/index.js"
+    "prepublishOnly": "npm run build"
   },
+  "keywords": [
+    "mcp",
+    "claude",
+    "claude-code",
+    "anthropic",
+    "ai",
+    "agent",
+    "model-context-protocol"
+  ],
+  "author": "jawkjiang",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jawkjiang/claude-code-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jawkjiang/claude-code-mcp/issues"
+  },
+  "homepage": "https://github.com/jawkjiang/claude-code-mcp#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
     "zod": "^3.23.0"

@@ -2,6 +2,8 @@
 
 An MCP (Model Context Protocol) server that wraps the Claude Code CLI, enabling other AI agents to interact with Claude Code programmatically.
 
+[![npm version](https://badge.fury.io/js/@jawkjiang%2Fclaude-code-mcp.svg)](https://www.npmjs.com/package/@jawkjiang/claude-code-mcp)
+
 ## Features
 
 - **Session Management**: Start, continue, and manage multiple conversation sessions
@@ -11,6 +13,14 @@ An MCP (Model Context Protocol) server that wraps the Claude Code CLI, enabling 
 - **Progress Monitoring**: Check task progress and get partial outputs
 
 ## Installation
+
+### From npm (Recommended)
+
+```bash
+npm install -g @jawkjiang/claude-code-mcp
+```
+
+### From source
 
 ```bash
 git clone https://github.com/jawkjiang/claude-code-mcp.git
@@ -27,6 +37,33 @@ npm run build
 ## Configuration
 
 Add to your `~/.mcp.json`:
+
+### Using npx (Recommended)
+
+```json
+{
+  "mcpServers": {
+    "claude-code": {
+      "command": "npx",
+      "args": ["@jawkjiang/claude-code-mcp"]
+    }
+  }
+}
+```
+
+### Using global install
+
+```json
+{
+  "mcpServers": {
+    "claude-code": {
+      "command": "claude-code-mcp"
+    }
+  }
+}
+```
+
+### Using local build
 
 ```json
 {
