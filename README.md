@@ -7,6 +7,7 @@ An MCP (Model Context Protocol) server that wraps the Claude Code CLI, enabling 
 - **Session Management**: Start, continue, and manage multiple conversation sessions
 - **Streaming Output**: Real-time output from Claude Code tasks
 - **Interrupt Support**: Stop running tasks at any time (like Ctrl+C)
+- **Permission Delegation**: When Claude Code needs permission, the outer agent can approve, deny, or redirect
 - **Progress Monitoring**: Check task progress and get partial outputs
 
 ## Installation
@@ -43,6 +44,7 @@ Add to your `~/.mcp.json`:
 | Tool | Description |
 |------|-------------|
 | `chat` | Start a new conversation or continue an existing session |
+| `respond` | Respond to permission requests: approve, deny, or redirect with new instructions |
 | `interrupt` | Stop a running task (like Ctrl+C) |
 | `get_output` | Get current output/progress from a session |
 | `list_sessions` | List all active sessions |
@@ -63,35 +65,56 @@ Add to your `~/.mcp.json`:
 }
 ```
 
-Response:
+### Permission Handling
+
+When Claude Code needs permission, you'll receive:
+
 ```json
 {
-  "status": "completed",
+  "status": "awaiting_permission",
   "sessionId": "abc-123",
-  "output": "I've created hello.py with a simple hello world program.",
-  "exitCode": 0
+  "pendingPermission": {
+    "tool": "Bash",
+    "action": "rm -rf /tmp/test",
+    "description": "Delete temporary directory"
+  },
+  "currentOutput": "I need to clean up the temp directory...",
+  "message": "Use 'respond' tool to approve, deny, or redirect."
 }
 ```
 
-### Continue a Session
+You can then respond with:
 
+**Approve:**
 ```json
 {
-  "tool": "chat",
+  "tool": "respond",
   "params": {
     "sessionId": "abc-123",
-    "message": "Now add command line argument support"
+    "action": "approve"
   }
 }
 ```
 
-### Monitor Progress
-
+**Deny:**
 ```json
 {
-  "tool": "get_output",
+  "tool": "respond",
   "params": {
-    "sessionId": "abc-123"
+    "sessionId": "abc-123",
+    "action": "deny"
+  }
+}
+```
+
+**Redirect (provide alternative instructions):**
+```json
+{
+  "tool": "respond",
+  "params": {
+    "sessionId": "abc-123",
+    "action": "redirect",
+    "message": "Don't delete the directory. Instead, just remove the .tmp files inside it."
   }
 }
 ```
@@ -115,15 +138,26 @@ Outer Agent                    claude-code-mcp                Claude Code CLI
     │── chat(message) ────────────>│                              │
     │                              │──── spawn process ──────────>│
     │                              │                              │
-    │── get_output() ─────────────>│      (streaming output)      │
-    │<── partial output ──────────│<─────────────────────────────│
+    │<── awaiting_permission ─────│<── permission request ───────│
     │                              │                              │
-    │── interrupt() ──────────────>│──── SIGINT ─────────────────>│
-    │<── interrupted ─────────────│                              │
+    │── respond(action) ──────────>│                              │
+    │   - approve                  │──── send response ──────────>│
+    │   - deny                     │                              │
+    │   - redirect(new_message)    │                              │
     │                              │                              │
-    │── chat(sessionId, message) ─>│      (continue session)      │
-    │<── response ────────────────│<─────────────────────────────│
+    │<── completed ───────────────│<── task complete ────────────│
 ```
+
+## Permission Checkpoint Philosophy
+
+Permission requests are not just approve/deny gates - they are **audit and steering points** where the outer agent can:
+
+1. **Review** what Claude Code is doing
+2. **Approve** and let it continue
+3. **Deny** and stop the current operation
+4. **Redirect** with new instructions ("No, do this instead...")
+
+This gives the outer agent the same level of control a human would have when using Claude Code interactively.
 
 ## License
 
